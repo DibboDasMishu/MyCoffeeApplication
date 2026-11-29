@@ -131,7 +131,7 @@ fun DetailsScreen(
                     ) {
                         Text(
                             text = "Add to Cart",
-                            fontSize = 16.sp,
+                            fontSize = 26.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = IvoryWhite
                         )

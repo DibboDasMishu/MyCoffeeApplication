@@ -77,6 +77,10 @@ fun PaymentOtpScreen(
 
     val maskedEmail = remember(email) { maskEmail(email) }
 
+    LaunchedEffect(Unit) {
+        paymentOtpViewModel.loadUserEmail()
+    }
+
     LaunchedEffect(email) {
         if (!codeSent && email.isNotBlank()) {
             paymentOtpViewModel.sendCode(currentTotal)
@@ -139,10 +143,10 @@ fun PaymentOtpScreen(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 OutlinedTextField(
                     value = email,
-                    onValueChange = { paymentOtpViewModel.setEmail(it) },
-                    readOnly = email.isNotBlank(),
-                    enabled = email.isBlank(),
-                    label = { Text(if (email.isBlank()) "Enter your email to receive the code" else "Signup Email Address") },
+                    onValueChange = {},
+                    readOnly = true,
+                    enabled = false,
+                    label = { Text("Email Address") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true,
@@ -162,6 +166,12 @@ fun PaymentOtpScreen(
                         text = "Code sent to $maskedEmail",
                         fontSize = 13.sp,
                         color = Color.Gray
+                    )
+                } else {
+                    Text(
+                        text = "Please log in again",
+                        fontSize = 13.sp,
+                        color = Color.Red
                     )
                 }
             }

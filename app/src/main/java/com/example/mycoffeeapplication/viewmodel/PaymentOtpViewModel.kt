@@ -3,7 +3,6 @@ package com.example.mycoffeeapplication.viewmodel
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.mycoffeeapplication.data.local.AppDatabase
 import com.example.mycoffeeapplication.data.local.OtpManager
 import com.example.mycoffeeapplication.data.repository.PaymentOtpRepository
 import com.example.mycoffeeapplication.data.repository.UserRepository
@@ -50,17 +49,8 @@ class PaymentOtpViewModel(application: Application) : AndroidViewModel(applicati
 
     fun loadUserEmail() {
         viewModelScope.launch {
-            var savedEmail = userRepository.getSavedEmail().trim().lowercase()
-            if (savedEmail.isBlank()) {
-                val db = AppDatabase.getDatabase(getApplication())
-                val users = db.userDao().getAllUsers()
-                if (users.isNotEmpty()) {
-                    savedEmail = users.last().email.trim().lowercase()
-                }
-            }
-            if (_email.value.isBlank()) {
-                _email.value = savedEmail
-            }
+            val savedEmail = userRepository.getSavedEmail().trim().lowercase()
+            _email.value = savedEmail
             val savedName = userRepository.getSavedName()
             _name.value = if (savedName.isNotBlank() && savedName != "Coffee Lover") {
                 savedName
@@ -70,11 +60,6 @@ class PaymentOtpViewModel(application: Application) : AndroidViewModel(applicati
                 "Valued Customer"
             }
         }
-    }
-
-    fun setEmail(email: String) {
-        _email.value = email.trim().lowercase()
-        _errorMessage.value = null
     }
 
     fun setOtpInput(input: String) {
@@ -87,7 +72,7 @@ class PaymentOtpViewModel(application: Application) : AndroidViewModel(applicati
 
         val currentEmail = _email.value.trim().lowercase()
         if (currentEmail.isBlank() || !android.util.Patterns.EMAIL_ADDRESS.matcher(currentEmail).matches()) {
-            _errorMessage.value = "Enter your email to receive the code"
+            _errorMessage.value = "Please log in again"
             return
         }
 
