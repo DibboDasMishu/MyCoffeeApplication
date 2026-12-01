@@ -5,10 +5,14 @@ import android.content.Context
 import com.example.mycoffeeapplication.data.local.AppDatabase
 import com.example.mycoffeeapplication.data.local.User
 import com.example.mycoffeeapplication.data.local.UserPreferences
+import com.example.mycoffeeapplication.data.remote.FirestoreRepository
 import com.example.mycoffeeapplication.utils.hashPassword
 import com.example.mycoffeeapplication.utils.verifyPassword
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class UserRepository(context: Context) {
@@ -47,6 +51,11 @@ class UserRepository(context: Context) {
 
         userDao.insertUser(newUser)
         userPreferences.setLoggedIn(normEmail, trimmedName)
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                FirestoreRepository.saveUser(normEmail, trimmedName, getSavedAddress())
+            } catch (_: Exception) {}
+        }
         return Pair(true, "")
     }
 
@@ -73,6 +82,11 @@ class UserRepository(context: Context) {
         }
 
         userPreferences.setLoggedIn(normEmail, user.name)
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                FirestoreRepository.saveUser(normEmail, user.name, getSavedAddress())
+            } catch (_: Exception) {}
+        }
         return Pair(true, "")
     }
 
@@ -126,6 +140,11 @@ class UserRepository(context: Context) {
 
     suspend fun saveAddress(address: String) {
         userPreferences.saveAddress(address)
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                FirestoreRepository.saveUser(getSavedEmail(), getSavedName(), address)
+            } catch (_: Exception) {}
+        }
     }
 
     suspend fun getSavedAddress(): String {

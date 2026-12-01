@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.mycoffeeapplication.data.local.OrderWithItems
 import com.example.mycoffeeapplication.data.model.CartItem
+import com.example.mycoffeeapplication.data.remote.FirestoreRepository
 import com.example.mycoffeeapplication.data.repository.OrderRepository
 import com.example.mycoffeeapplication.data.repository.UserRepository
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,7 +44,7 @@ class OrderViewModel(application: Application) : AndroidViewModel(application) {
         onComplete: () -> Unit = {}
     ) {
         viewModelScope.launch {
-            orderRepository.saveOrder(
+            val (order, orderItems) = orderRepository.saveOrder(
                 userEmail = userEmail,
                 totalAmount = totalAmount,
                 paymentMethod = paymentMethod,
@@ -52,6 +53,11 @@ class OrderViewModel(application: Application) : AndroidViewModel(application) {
                 deliveryAddress = deliveryAddress,
                 cartItems = cartItems
             )
+            viewModelScope.launch {
+                try {
+                    FirestoreRepository.saveOrder(order, orderItems)
+                } catch (_: Exception) {}
+            }
             onComplete()
         }
     }

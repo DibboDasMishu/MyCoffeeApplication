@@ -27,8 +27,8 @@ class OrderRepository(context: Context) {
         status: String,
         deliveryAddress: String,
         cartItems: List<CartItem>
-    ) {
-        database.withTransaction {
+    ): Pair<Order, List<OrderItem>> {
+        return database.withTransaction {
             val order = Order(
                 userEmail = userEmail.trim().lowercase(),
                 totalAmount = totalAmount,
@@ -38,6 +38,7 @@ class OrderRepository(context: Context) {
                 deliveryAddress = deliveryAddress
             )
             val orderId = orderDao.insertOrder(order)
+            val insertedOrder = order.copy(id = orderId)
             val orderItems = cartItems.map { cartItem ->
                 OrderItem(
                     orderId = orderId,
@@ -49,6 +50,7 @@ class OrderRepository(context: Context) {
                 )
             }
             orderDao.insertOrderItems(orderItems)
+            Pair(insertedOrder, orderItems)
         }
     }
 }
